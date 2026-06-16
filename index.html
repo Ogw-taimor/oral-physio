@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oral Physiology & Biology Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f7f8fa;color:#1a1d23;min-height:100vh;padding:2rem 1rem}
+.container{max-width:800px;margin:0 auto}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:#1a1d23;display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity 1s ease}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-name{font-size:3.5rem;font-weight:700;letter-spacing:0.12em;color:#fff;font-family:Georgia,serif;opacity:0;animation:fadeInOut 2.2s ease forwards}
+@keyframes fadeInOut{0%{opacity:0;transform:scale(.92)}30%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+
+/* HEADER */
+header{text-align:center;margin-bottom:2rem;padding:2rem;background:#fff;border:1px solid #e4e7ec;border-radius:16px}
+header h1{font-size:1.5rem;font-weight:700;margin-bottom:.3rem}
+header p{color:#6b7280;font-size:.88rem}
+
+/* TABS */
+.tabs{display:flex;margin-bottom:1.5rem;border:1px solid #e4e7ec;border-radius:12px;overflow:hidden;background:#f1f3f5}
+.tab{flex:1;padding:10px 16px;font-size:13px;font-weight:500;border:none;background:transparent;cursor:pointer;color:#6b7280;font-family:inherit;transition:all .15s}
+.tab.active{background:#fff;color:#1a1d23;box-shadow:inset 0 -2px 0 #4f6ef2}
+
+/* TOP BAR */
+.top-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border-radius:12px;border:1px solid #e4e7ec;margin-bottom:1.25rem;flex-wrap:wrap}
+.top-bar select{flex:1;min-width:180px;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid #e4e7ec;background:#fff;color:#1a1d23;font-family:inherit}
+.stats{display:flex;gap:10px}
+.stat{font-size:12px;color:#6b7280}
+.stat b{color:#1a1d23}
+.prog-wrap{flex:1;min-width:60px;height:4px;background:#e4e7ec;border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:#4f6ef2;border-radius:99px;transition:width .3s;width:0%}
+
+/* SECTION TITLE */
+.sec-title{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#6b7280;margin:1.5rem 0 .7rem;padding-bottom:5px;border-bottom:1px solid #e4e7ec}
+
+/* QUESTION CARD */
+.q-card{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:1.25rem;margin-bottom:.85rem}
+.q-top{display:flex;gap:10px;margin-bottom:.9rem}
+.q-badge{flex-shrink:0;width:26px;height:26px;border-radius:6px;background:#eef1fd;color:#4f6ef2;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.q-text{font-size:13.5px;font-weight:500;line-height:1.5;flex:1}
+.opts{display:flex;flex-direction:column;gap:5px}
+
+/* TRY OPTIONS */
+.opt{display:flex;align-items:flex-start;gap:8px;padding:8px 11px;border:1px solid #e4e7ec;border-radius:8px;cursor:pointer;background:transparent;text-align:left;width:100%;color:#1a1d23;font-family:inherit;font-size:13px;transition:border-color .15s,background .15s;line-height:1.45}
+.opt:hover:not([disabled]){border-color:#4f6ef2;background:#eef1fd}
+.opt-key{flex-shrink:0;width:20px;height:20px;border-radius:50%;border:1px solid #d1d5db;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#6b7280;margin-top:1px}
+.opt-txt{flex:1}
+.opt.s-correct{border-color:#bbf7d0;background:#f0fdf4}
+.opt.s-correct .opt-key{background:#16a34a;border-color:#16a34a;color:#fff}
+.opt.s-wrong{border-color:#fecaca;background:#fef2f2}
+.opt.s-wrong .opt-key{background:#dc2626;border-color:#dc2626;color:#fff}
+.opt.s-reveal{border-color:#fde68a;background:#fffbeb}
+.opt.s-reveal .opt-key{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:7px;padding:5px 9px;border-radius:5px;font-size:12px;font-weight:500;display:none}
+.fb.show{display:block}
+.fb.ok{background:#f0fdf4;color:#16a34a}
+.fb.bad{background:#fef2f2;color:#dc2626}
+
+/* TRUE/FALSE CARDS (try) */
+.tf-btns{display:flex;gap:8px;margin-top:8px}
+.tf-btn{padding:6px 18px;border:1px solid #e4e7ec;border-radius:7px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;background:transparent;color:#6b7280;transition:all .15s}
+.tf-btn:hover:not([disabled]){border-color:#4f6ef2;color:#4f6ef2;background:#eef1fd}
+.tf-btn.tf-correct{background:#f0fdf4;border-color:#bbf7d0;color:#16a34a;cursor:default}
+.tf-btn.tf-wrong{background:#fef2f2;border-color:#fecaca;color:#dc2626;cursor:default}
+.tf-btn.tf-reveal{background:#fffbeb;border-color:#fde68a;color:#92400e;cursor:default}
+.tf-btn:disabled{cursor:default}
+
+/* ANSWERED OPTIONS */
+.opt-ans{display:flex;align-items:flex-start;gap:8px;padding:8px 11px;border:1px solid #e4e7ec;border-radius:8px;font-size:13px;line-height:1.45;cursor:default;background:transparent}
+.opt-ans.correct{border-color:#bbf7d0;background:#f0fdf4}
+.opt-ans.correct .opt-key{background:#16a34a;border-color:#16a34a;color:#fff}
+
+/* ANSWERED TF */
+.tf-ans-badge{display:inline-block;padding:5px 18px;border-radius:7px;font-size:13px;font-weight:600;margin-top:8px}
+.tf-ans-badge.true{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.tf-ans-badge.false{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+
+/* EXPLANATION BOX */
+.explanation{margin-top:10px;padding:9px 12px;background:#fafaff;border-left:3px solid #4f6ef2;border-radius:0 7px 7px 0;font-size:12.5px;color:#374151;line-height:1.55}
+.explanation strong{color:#1a1d23}
+
+.reset-btn{display:block;margin:1.5rem auto 0;padding:7px 22px;border:1px solid #d1d5db;border-radius:8px;background:transparent;color:#6b7280;font-family:inherit;font-size:13px;cursor:pointer;transition:all .15s}
+.reset-btn:hover{border-color:#4f6ef2;color:#4f6ef2}
+@media(max-width:540px){header h1{font-size:1.2rem}.splash-name{font-size:2.2rem}}
+</style>
+</head>
+<body>
+
+<div id="splash"><div class="splash-name">A.Qady</div></div>
+
+<div class="container">
+<header>
+  <h1>Oral Physiology & Biology — Question Bank</h1>
+  <p>Ch3 · Ch5 · Ch6 · Ch7 · Ch8 · Ch9 · Ch10 &nbsp;|&nbsp; Real exam questions included</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('try')">Try by yourself</button>
+  <button class="tab" onclick="switchTab('answered')">Answered</button>
+</div>
+
+<!-- TRY PANEL -->
+<div id="try-panel">
+  <div class="top-bar">
+    <select id="sel-try" onchange="filterTry()">
+      <option value="all">All chapters</option>
+      <option value="0">Ch3 — Muscles of Mastication</option>
+      <option value="1">Ch5 — Mandibular Movements</option>
+      <option value="2">Ch6 — TMJ Positions</option>
+      <option value="3">Ch7 — Saliva</option>
+      <option value="4">Ch8 — Tooth Eruption</option>
+      <option value="5">Ch9 — Shedding</option>
+      <option value="6">Ch10 — Oral Mucosa (Quiz)</option>
+      <option value="7">Ch10 — Oral Mucosa (Exams)</option>
+    </select>
+    <div class="stats"><span class="stat">✓ <b id="sc">0</b></span><span class="stat">✗ <b id="sw">0</b></span></div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+    <span class="stat" id="stot">0/0</span>
+  </div>
+  <div id="try-quiz"></div>
+  <button class="reset-btn" onclick="resetTry()">↺ Reset</button>
+</div>
+
+<!-- ANSWERED PANEL -->
+<div id="answered-panel" style="display:none">
+  <div class="top-bar">
+    <select id="sel-ans" onchange="filterAns()">
+      <option value="all">All chapters</option>
+      <option value="0">Ch3 — Muscles of Mastication</option>
+      <option value="1">Ch5 — Mandibular Movements</option>
+      <option value="2">Ch6 — TMJ Positions</option>
+      <option value="3">Ch7 — Saliva</option>
+      <option value="4">Ch8 — Tooth Eruption</option>
+      <option value="5">Ch9 — Shedding</option>
+      <option value="6">Ch10 — Oral Mucosa (Quiz)</option>
+      <option value="7">Ch10 — Oral Mucosa (Exams)</option>
+    </select>
+  </div>
+  <div id="ans-quiz"></div>
+</div>
+</div>
+
+<script>
+// ===== SPLASH =====
+setTimeout(()=>{
+  const s=document.getElementById('splash');
+  s.classList.add('hide');
+  setTimeout(()=>s.remove(),1000);
+},2200);
+
+const SECTIONS=["Ch3 — Muscles of Mastication","Ch5 — Mandibular Movements","Ch6 — TMJ Positions","Ch7 — Saliva","Ch8 — Tooth Eruption","Ch9 — Shedding","Ch10 — Oral Mucosa (Quiz)","Ch10 — Oral Mucosa (Exams)"];
+const KEYS=['A','B','C','D'];
+
+// type: 'mcq' or 'tf'
+// tf answer: true/false (boolean)
+// exp: explanation string (or null)
+const QS=[
+
+// ===== CH3 MUSCLES (s:0) =====
+{s:0,type:'mcq',q:"The lateral pterygoid muscle has two heads. Which head is active during jaw CLOSING movements like chewing and clenching?",o:["Inferior head","Superior head","Both heads equally","Neither — it only opens the jaw"],a:1,exp:"The SUPERIOR head is active during jaw closing (chewing, clenching, swallowing). The inferior head is active during jaw opening and protrusion."},
+{s:0,type:'mcq',q:"The inferior head of the lateral pterygoid muscle originates from which structure?",o:["Greater sphenoid wing","Inner surface of zygomatic arch","Outer surface of lateral pterygoid plate","Temporal fossa"],a:2,exp:"The inferior head originates from the OUTER surface of the lateral pterygoid plate. The superior head originates from the greater sphenoid wing."},
+{s:0,type:'mcq',q:"Where does the lateral pterygoid muscle insert?",o:["Coronoid process only","Angle of mandible","Anterior surface of neck of condyle + capsule + articular disk","Lateral surface of ramus"],a:2,exp:"The lateral pterygoid inserts on the anterior surface of the neck of the condyle, and some fibers also insert into the capsule of the TMJ and the anterior aspect of the articular disk."},
+{s:0,type:'mcq',q:"Which nerve innervates the lateral pterygoid muscle?",o:["Facial nerve (CN VII)","Trigeminal nerve (CN V)","Glossopharyngeal nerve (CN IX)","Hypoglossal nerve (CN XII)"],a:1,exp:"The lateral pterygoid is innervated by the trigeminal nerve (CN V), specifically its mandibular division."},
+{s:0,type:'mcq',q:"The masseter muscle originates from the zygomatic arch. Where does the DEEP masseter specifically insert?",o:["Lateral surface of ramus","Medial surface of mandible","Coronoid process","Neck of condyle"],a:2,exp:"The deep masseter muscle inserts at the CORONOID process. The superficial part inserts broadly on the lateral surface of the mandible and ramus."},
+{s:0,type:'mcq',q:"Which of the following best describes the relationship between the deep masseter and the lateral pterygoid?",o:["They are synergists","Deep masseter is an antagonist to lateral pterygoid","They share the same nerve supply","They have the same insertion point"],a:1,exp:"The deep masseter is an ANTAGONIST to the lateral pterygoid muscle, and a synergist for the posterior temporalis."},
+{s:0,type:'mcq',q:"The medial pterygoid muscle originates from which TWO structures?",o:["Temporal fossa + zygomatic arch","Medial surface of lateral pterygoid plate + palatine bone","Greater sphenoid wing + maxillary tuberosity","Styloid process + mastoid process"],a:1,exp:"The medial pterygoid arises from the medial surface of the lateral pterygoid plate AND the palatine bone (deep head). Its superficial head comes from the maxillary tuberosity."},
+{s:0,type:'mcq',q:"What are the principal functions of the medial pterygoid muscle?",o:["Depression and retrusion","Elevation and lateral positioning of mandible","Protrusion and depression","Retrusion only"],a:1,exp:"The principal functions are ELEVATION and LATERAL POSITIONING of the mandible (to the contralateral side). It is also active during protrusion."},
+{s:0,type:'mcq',q:"The temporalis muscle inserts into which structure?",o:["Angle of mandible","Neck of condyle","Coronoid process and anterior border of ascending ramus","Lateral surface of ramus"],a:2,exp:"The temporalis forms a tendon that inserts into the CORONOID PROCESS (anterior border and mesial surface) and along the anterior border of the ascending ramus — the anterior fibers reach almost to the third molar."},
+{s:0,type:'mcq',q:"Which part of the temporalis muscle is responsible for RETRUSION of the mandible?",o:["Anterior fibers","Middle fibers","Posterior fibers","All three parts equally"],a:2,exp:"The POSTERIOR fibers of temporalis are active in retruding the mandible and act as an antagonist to the masseter. The anterior part is active in clenching."},
+{s:0,type:'mcq',q:"The digastric muscle has TWO bellies innervated by DIFFERENT nerves. Which nerve innervates the POSTERIOR belly?",o:["Mandibular division of CN V","Facial nerve (CN VII)","C1","Glossopharyngeal nerve"],a:1,exp:"The POSTERIOR belly is innervated by the digastric branch of the FACIAL nerve (CN VII). The anterior belly is innervated by the mylohyoid branch of the mandibular division of CN V."},
+{s:0,type:'mcq',q:"Where does the geniohyoid muscle arise from?",o:["Mastoid process of temporal bone","Styloid process","Mental spine on posterior aspect of symphysis menti","Mylohyoid line of mandible"],a:2,exp:"The geniohyoid arises from the MENTAL SPINE on the posterior aspect of the symphysis menti of the mandible."},
+{s:0,type:'mcq',q:"The geniohyoid muscle is unique in its nerve supply. What innervates it?",o:["CN V (trigeminal)","CN VII (facial)","CN XII (hypoglossal)","C1"],a:3,exp:"The geniohyoid is innervated by C1 — making it the ONLY muscle in this group NOT innervated by CN V."},
+{s:0,type:'mcq',q:"When the hyoid bone is FIXED, what does the geniohyoid muscle do?",o:["Elevates the hyoid bone","Depresses the lower jaw (mandible)","Protrudes the tongue","Retrudes the mandible"],a:1,exp:"When the hyoid is FIXED, the geniohyoid DEPRESSES the lower jaw. When the MANDIBLE is fixed, it draws the hyoid bone forward and upward."},
+{s:0,type:'mcq',q:"Which of the following muscles is classified as an accessory (suprahyoid) muscle, NOT a main muscle of mastication?",o:["Masseter","Temporalis","Mylohyoid","Medial pterygoid"],a:2,exp:"The MYLOHYOID is a suprahyoid accessory muscle — along with geniohyoid, digastric, and stylohyoid. The masseter, temporalis, and medial pterygoid are main muscles of mastication."},
+
+// ===== CH5 MOVEMENTS (s:1) =====
+{s:1,type:'mcq',q:"Mandibular movements originate in which part of the nervous system?",o:["Cerebral cortex only","Brainstem, modified by higher centers and peripheral influences","Basal ganglia only","Peripheral nervous system only"],a:1,exp:"Mandibular movements originate in the BRAINSTEM, modified by higher centers (cerebral cortex and basal ganglia) and peripheral influences like the periodontium and muscles."},
+{s:1,type:'mcq',q:"Which muscles are involved in MANDIBULAR OPENING (depression)?",o:["Masseter + medial pterygoid + temporalis","Lateral pterygoid + digastric + mylohyoid + geniohyoid","Temporalis + masseter only","Medial pterygoid + lateral pterygoid only"],a:1,exp:"These are all muscles that pull the mandible DOWN or are suprahyoid (digastric, mylohyoid, geniohyoid) plus the lateral pterygoid which translates the condyle forward."},
+{s:1,type:'mcq',q:"Elevation of the mandible WITHOUT tooth contact or resistance is produced by:",o:["Temporalis + masseter + medial pterygoid","Masseter + medial pterygoid only","Lateral pterygoid + masseter","Digastric + mylohyoid"],a:1,exp:"WITHOUT resistance, only MASSETER + MEDIAL PTERYGOID are needed. When there is resistance, temporalis joins in."},
+{s:1,type:'mcq',q:"Which muscles produce elevation of mandible AGAINST resistance?",o:["Masseter + medial pterygoid only","Lateral pterygoid + digastric + masseter","Temporalis + masseter + medial pterygoid","Geniohyoid + mylohyoid + digastric"],a:2,exp:"Against resistance, THREE muscles work together: Temporalis + Masseter + Medial pterygoid."},
+{s:1,type:'mcq',q:"Voluntary mandibular RETRUSION with the mouth CLOSED is brought about by:",o:["Anterior fibers of temporalis + masseter","Posterior fibers of temporalis + suprahyoid and infrahyoid muscles","Lateral and medial pterygoid muscles","Masseter + medial pterygoid only"],a:1,exp:"Posterior fibers of temporalis pull the mandible back; suprahyoid and infrahyoid muscles assist in stabilizing the hyoid during retrusion with mouth closed."},
+{s:1,type:'mcq',q:"Retraction of mandible FROM PROTRUSION (without occlusal contact) is performed by:",o:["Anterior fibers only","Posterior fibers only","Posterior + middle fibers of temporalis","All three parts equally"],a:2,exp:"Retraction FROM protrusion uses POSTERIOR + MIDDLE fibers of temporalis together."},
+{s:1,type:'mcq',q:"Which muscles produce PROTRUSION of the mandible?",o:["Posterior temporalis + suprahyoid muscles","Lateral pterygoid + medial pterygoid + masseter","Digastric + geniohyoid + mylohyoid","Temporalis (all fibers) + masseter"],a:1,exp:"Protrusion is produced by lateral pterygoid + medial pterygoid + masseter working together to push the condyle and mandible forward."},
+{s:1,type:'mcq',q:"In COMBINED protrusion and opening, which additional muscle becomes active?",o:["Posterior fibers of temporalis","Anterior fibers of temporalis","Digastric muscle","Mylohyoid muscle"],a:1,exp:"In combined protraction AND opening: medial + lateral pterygoid + masseter + ANTERIOR fibers of temporalis are all active."},
+{s:1,type:'mcq',q:"For LATERAL movement to the RIGHT, which muscles contract on the LEFT (contralateral) side?",o:["Posterior + middle fibers of temporalis","Lateral + medial pterygoid + anterior fibers of temporalis","Masseter + medial pterygoid","Digastric + geniohyoid"],a:1,exp:"CONTRALATERAL side = pterygoids push from the opposite side, with anterior temporalis assisting."},
+{s:1,type:'mcq',q:"For LATERAL movement to the RIGHT, what contracts on the RIGHT (ipsilateral) side?",o:["Lateral + medial pterygoid","Posterior + middle fibers of temporalis","Anterior temporalis + masseter","Digastric + mylohyoid"],a:1,exp:"IPSILATERAL side (working side) = Posterior + middle fibers of temporalis stabilize and retract on that side."},
+{s:1,type:'mcq',q:"What happens during the OCCLUSAL (intercuspal) phase of chewing?",o:["Mandible is depressed and mouth opens","Mandible is raised toward maxilla","Mandible is stationary and teeth from both arches approximate","Tongue protrudes and mandible moves laterally"],a:2,exp:"During the intercuspal phase, the mandible is stationary and teeth approximate — this is the food-crushing phase."},
+{s:1,type:'mcq',q:"During the chewing cycle, what does the tongue do during the CLOSING phase?",o:["Retracts backward","Protrudes forward","Moves laterally","Remains completely still"],a:1,exp:"Tongue PROTRUDES during CLOSING to position the food bolus. During OPENING it RETRACTS."},
+{s:1,type:'mcq',q:"Chewing is described as predominantly which type of activity?",o:["Bilateral — both sides equally active","Unilateral — one side more active than the other","Purely rhythmic with no side preference","Alternating — switches side every chew"],a:1,exp:"WORKING SIDE = more active. NON-WORKING (balancing) side = less active. Chewing is predominantly unilateral."},
+{s:1,type:'mcq',q:"Which of the following is NOT a factor affecting mastication?",o:["Saliva","Food hardness","Blood pressure","Neuromuscular control"],a:2,exp:"Blood pressure is not a direct factor in mastication. Saliva, food hardness, and neuromuscular control all directly affect the chewing process."},
+{s:1,type:'mcq',q:"Swallowing (deglutition) occurs in 3 phases. Which phase is VOLUNTARY?",o:["Pharyngeal stage","Esophageal stage","Oral stage","All three are voluntary"],a:2,exp:"Only the ORAL stage (Phase I) is VOLUNTARY. Pharyngeal and esophageal stages are both INVOLUNTARY reflexes."},
+{s:1,type:'mcq',q:"During the PHARYNGEAL stage, what prevents the bolus from going UP into the nasopharynx?",o:["Depression of the hard palate","Elevation of the soft palate sealing the nasopharynx","Contraction of the tongue base only","Closure of the epiglottis only"],a:1,exp:"The soft palate ELEVATES during the pharyngeal stage to seal off the nasopharynx and prevent the bolus going upward."},
+{s:1,type:'mcq',q:"When SALIVA is swallowed, which muscles show the MOST marked activity?",o:["Temporalis + masseter","Digastric + mylohyoid","Medial pterygoid + lateral pterygoid","Geniohyoid + stylohyoid"],a:1,exp:"MARKED activity = Digastric + Mylohyoid. Moderate = geniohyoid. Often active = medial pterygoid. Less often = temporalis + masseter."},
+{s:1,type:'mcq',q:"Speech has two aspects. Which aspect involves the ears and eyes?",o:["Motor aspect — language output","Sensory aspect — language input","Vocal aspect — laryngeal control","Articulatory aspect — lip and tongue movement"],a:1,exp:"The SENSORY aspect of speech involves the ears (hearing) and eyes (reading/lip reading) — language INPUT."},
+
+// ===== CH6 TMJ POSITIONS (s:2) =====
+{s:2,type:'mcq',q:"Centric Occlusion (CO) is best defined as:",o:["The position where condyles are at their uppermost position in the fossa","Maximum intercuspation of the teeth","The rest position of the mandible with relaxed muscles","The forward relation of mandible during biting"],a:1,exp:"CO = MAXIMUM INTERCUSPATION. It is tooth-determined, not condyle-determined."},
+{s:2,type:'mcq',q:"Centric Relation (CR) is defined as the position where:",o:["Teeth are in maximum intercuspation","Muscles are completely relaxed with freeway space present","Condyles are in their uppermost position in the mandibular fossae, related anteriorly to the distal slope of the articular eminence","Mandible is in its most protruded position"],a:2,exp:"CR is jaw-to-jaw relation determined by the condyles in their most superior position — NOT by the teeth."},
+{s:2,type:'mcq',q:"In natural dentition, what is the spatial relationship between CO and CR?",o:["CO is posterior to CR by 1mm","CO and CR are at exactly the same position","CO is anterior to CR by approximately 1mm","CO is lateral to CR by 2mm"],a:2,exp:"CO is approximately 1mm ANTERIOR to CR in natural dentition. This is the normal slide from CR to CO."},
+{s:2,type:'mcq',q:"Which statement correctly distinguishes CO from CR?",o:["CO is condyle-determined; CR is tooth-determined","CO is tooth-determined; CR is a jaw-to-jaw relation determined by the condyles in the fossae","Both are determined by tooth position","Both are determined by condyle position"],a:1,exp:"CO = tooth-determined (maximum intercuspation). CR = condyle-determined (condyles in uppermost position in fossa)."},
+{s:2,type:'mcq',q:"The Rest Position of the mandible is defined as:",o:["Maximum intercuspation with all muscles contracting","Condyles at their most superior position in the fossa","Postural position of mandible when head is upright and associated muscles are relaxed","The position during maximum jaw opening"],a:2,exp:"Rest position = postural position with relaxed muscles and head upright. There is a freeway space of 2-4mm between the teeth."},
+{s:2,type:'mcq',q:"What is the Freeway Space and what is its normal range?",o:["The space between condyle and fossa; range 0.5–1mm","The space between occlusal surfaces of teeth when mandible is at rest position; range 2–4mm","The distance between CO and CR; range 1–2mm","The space within the TMJ joint capsule; range 5–7mm"],a:1,exp:"Freeway space = the space between upper and lower occlusal surfaces when mandible is at REST position. Normal = 2–4mm."},
+{s:2,type:'mcq',q:"Protrusive Occlusal Relation is associated with which functional activity?",o:["Swallowing saliva","Biting or shearing food","Grinding food in lateral movements","Speaking and phonation"],a:1,exp:"Protrusive occlusal relation is used during BITING and SHEARING food — the mandible moves forward to incise food."},
+{s:2,type:'mcq',q:"Retrusive Occlusal Relation is best described as:",o:["A highly functional movement essential for chewing","The mandible in its most forward position","A very limited and non-functional movement where mandibular teeth have posterior relation to CO","The position of maximum tooth contact"],a:2,exp:"Retrusive occlusal relation is a very LIMITED, non-functional movement where mandibular teeth are POSTERIOR to their CO position."},
+{s:2,type:'mcq',q:"In Right and Left Lateral Occlusal Relations, what happens to the mandibular arch?",o:["It moves forward relative to the maxillary arch","It is placed in a right or left lateral relation to centric occlusion with the maxillary arch","It returns to the rest position","It achieves maximum intercuspation"],a:1,exp:"Lateral occlusal relations = mandibular arch placed in right or left lateral position relative to the maxillary arch's CO."},
+{s:2,type:'mcq',q:"In the mandibular movement envelope, what does point 'E' represent?",o:["Centric relation","Maximum protrusion","Rest position","Maximum opening"],a:3,exp:"In the mandibular movement envelope: CR = Centric Relation, CO = Centric Occlusion, F = Maximum Protrusion, R = Rest Position, E = MAXIMUM OPENING."},
+{s:2,type:'mcq',q:"The movement from point B to CR on the mandibular movement envelope represents:",o:["Protrusion then retrusion","Opening and closing on the hinge axis with no change in radius","Maximum lateral excursion","The freeway space range"],a:1,exp:"Movement from B to CR = opening and closing on the HINGE AXIS — pure rotational movement with no translational component (no change in radius)."},
+{s:2,type:'mcq',q:"Which jaw position has a space of 2–4mm between the teeth?",o:["Centric Occlusion","Centric Relation","Rest Position","Protrusive Occlusal Relation"],a:2,exp:"The REST POSITION has a freeway space (interocclusal clearance) of 2–4mm between the upper and lower teeth."},
+
+// ===== CH7 SALIVA (s:3) =====
+{s:3,type:'mcq',q:"What percentage of saliva is water?",o:["90%","95%","99%","85%"],a:2,exp:"Saliva is 99% water. The remaining 1% consists of organic and inorganic substances dissolved in it."},
+{s:3,type:'mcq',q:"Stimulated saliva accounts for what percentage of daily production?",o:["40–50%","60–70%","80–90%","95–99%"],a:2,exp:"Stimulated saliva = 80–90% of daily production. Unstimulated (resting) saliva = only 10–20%."},
+{s:3,type:'mcq',q:"Which protein is responsible for lubrication and salivary viscoelasticity?",o:["Lysozyme","Lactoferrin","Mucins","Histatins"],a:2,exp:"MUCINS are responsible for lubrication and give saliva its viscoelastic properties — they coat the mucosa and protect it."},
+{s:3,type:'mcq',q:"Lysozyme exerts its bactericidal effect by:",o:["Binding free iron needed for bacterial growth","Breaking the 1-4 link between N-acetyl muramic acid and N-acetyl glucosamine in gram +ve bacteria","Producing hypothiocyanate which stops bacterial reproduction","Agglutinating bacteria to prevent their adherence"],a:1,exp:"Lysozyme breaks the β-1,4 glycosidic bond between N-acetyl muramic acid and N-acetyl glucosamine in the bacterial cell wall — destroying gram-positive bacteria."},
+{s:3,type:'mcq',q:"Why are gram-negative bacteria more resistant to lysozyme?",o:["They lack N-acetyl muramic acid","They are protected by their external lipopolysaccharide layer","They produce their own lysozyme","They have thicker cell walls"],a:1,exp:"Gram-negative bacteria are protected by an OUTER LIPOPOLYSACCHARIDE (LPS) layer that prevents lysozyme from reaching the peptidoglycan layer."},
+{s:3,type:'mcq',q:"What is the action of Histatins against Candida albicans?",o:["They kill Candida by breaking its cell wall","They are potent inhibitors of Candida albicans growth and development","They bind iron needed for Candida growth","They agglutinate Candida cells"],a:1,exp:"Histatins are potent INHIBITORS of Candida albicans growth and development — they are the main salivary antifungal agents."},
+{s:3,type:'mcq',q:"In the peroxidase system, what is the final product with bacteriostatic action?",o:["Thiocyanate (SCN⁻)","Hydrogen peroxide (H₂O₂)","Hypothiocyanate (OSCN⁻)","Lactoferrin"],a:2,exp:"The peroxidase system: Salivary peroxidase + H₂O₂ + SCN⁻ → OSCN⁻ (hypothiocyanate) which has bacteriostatic action by stopping bacterial reproduction."},
+{s:3,type:'mcq',q:"What is the SOURCE of Lactoferrin in saliva?",o:["Serous acinar cells","Striated ducts","Intercalated ducts","Plasma cells"],a:2,exp:"Lactoferrin is secreted from INTERCALATED DUCTS. (Lysozyme = serous acinar cells; Kallikrein = striated ducts; IgA = plasma cells)"},
+{s:3,type:'mcq',q:"How does Lactoferrin help fight infection?",o:["Iron kills bacteria directly when bound to lactoferrin","It binds to free iron essential for bacterial growth, starving bacteria of iron","It uses iron to produce bactericidal hydrogen peroxide","Iron helps lactoferrin cross the bacterial cell membrane"],a:1,exp:"Lactoferrin BINDS FREE IRON in saliva, making it unavailable to bacteria — bacteria need iron to grow and multiply. This is iron-withholding as a defense."},
+{s:3,type:'mcq',q:"Kallikrein is secreted from which part of the salivary gland?",o:["Serous acinar cells","Intercalated ducts","Striated ducts","Plasma cells"],a:2,exp:"Kallikrein is secreted from STRIATED DUCTS. It converts kininogen to bradykinin, which is a vasodilator that increases blood flow to the glands during secretion."},
+{s:3,type:'mcq',q:"In saliva, which immunoglobulin is predominant? And which in gingival fluid?",o:["IgM in saliva; IgA in gingival fluid","IgA in saliva; IgG in gingival fluid","IgG in saliva; IgA in gingival fluid","IgA in both equally"],a:1,exp:"IgA (secretory IgA) is predominant in SALIVA. IgG is predominant in GINGIVAL CREVICULAR FLUID (which is a serum transudate)."},
+{s:3,type:'mcq',q:"Secretory IgA differs from serum IgA because it contains:",o:["J chain — helps dimerization","Secretory component — improves stability against salivary enzymes","Fc region — helps binding to mast cells","Heavy chain — increases antigen binding"],a:1,exp:"Secretory IgA has a SECRETORY COMPONENT that protects it against proteolytic degradation by salivary enzymes — allowing it to function in the oral environment."},
+{s:3,type:'mcq',q:"What is the average pH of mixed saliva and main buffer?",o:["pH 5.5; mainly phosphate","pH 6.7; mainly bicarbonate and phosphate","pH 7.4; mainly urea","pH 8.0; mainly calcium ions"],a:1,exp:"Mixed saliva pH = 6.7. Main buffers = bicarbonate (most important in stimulated saliva) and phosphate (most important in unstimulated saliva)."},
+{s:3,type:'mcq',q:"Which buffer is most important in STIMULATED vs UNSTIMULATED saliva?",o:["Stimulated: phosphate; Unstimulated: bicarbonate","Stimulated: bicarbonate; Unstimulated: phosphate","Both use bicarbonate equally","Stimulated: urea; Unstimulated: sialin"],a:1,exp:"STIMULATED saliva → BICARBONATE is the main buffer (bicarbonate concentration rises with flow rate). UNSTIMULATED saliva → PHOSPHATE is the main buffer."},
+{s:3,type:'mcq',q:"Alpha-amylase is produced by which gland and digests what?",o:["Submandibular gland; proteins into amino acids","Parotid gland; carbohydrates into glucose and maltose","Sublingual gland; lipids into fatty acids","Von Ebner glands; carbohydrates into fructose"],a:1,exp:"Alpha-amylase is mainly produced by the PAROTID gland. It digests CARBOHYDRATES (starch) into glucose and maltose — beginning digestion in the mouth."},
+{s:3,type:'mcq',q:"Salivary lipase is secreted from:",o:["Parotid gland only","Sublingual gland only","Parotid gland and von Ebner glands","Submandibular and sublingual glands"],a:2,exp:"Salivary lipase is secreted from the PAROTID GLAND and VON EBNER'S GLANDS (serous glands at the base of circumvallate papillae). It digests lipids."},
+{s:3,type:'mcq',q:"Dry mouth with LOW body fluids results in:",o:["Dry mouth reflex stimulated → salivary flow increases","Dry mouth reflex inhibited → dry pharynx → thirst sensation → person drinks water","Salivary glands produce more mucins","Bicarbonate levels increase to maintain pH"],a:1,exp:"Low body fluid → DRY MOUTH REFLEX IS INHIBITED → pharyngeal mucosa becomes dry → THIRST SENSATION → person drinks. This is the thirst control mechanism."},
+{s:3,type:'mcq',q:"Which salivary component is important for growth and maturation of taste buds?",o:["Mucins","Lysozyme","Gusten","Lactoferrin"],a:2,exp:"GUSTEN (carbonic anhydrase VI) is the salivary component responsible for growth and maturation of taste buds — patients without it lose taste acuity."},
+{s:3,type:'mcq',q:"The main factors controlling stability of enamel hydroxyapatite are:",o:["Urea, ammonia, and pH only","Active concentrations of calcium, phosphate, and fluoride + salivary pH","IgA, lysozyme, and lactoferrin","Mucins, amylase, and lipase"],a:1,exp:"Enamel stability depends on: CALCIUM + PHOSPHATE + FLUORIDE concentrations in saliva + SALIVARY pH. These determine whether enamel demineralizes or remineralizes."},
+{s:3,type:'mcq',q:"Which correctly matches antimicrobial agent with its source?",o:["Lysozyme → intercalated ducts; Lactoferrin → serous acinar cells","Kallikrein → plasma cells; IgA → striated ducts","Lysozyme → serous acinar cells; Lactoferrin → intercalated ducts; Kallikrein → striated ducts","Peroxidase → striated ducts; IgA → serous acinar cells"],a:2,exp:"Lysozyme = serous acinar cells. Lactoferrin = intercalated ducts. Kallikrein = striated ducts. IgA = plasma cells in connective tissue around ducts."},
+
+// ===== CH8 ERUPTION (s:4) =====
+{s:4,type:'mcq',q:"Tooth eruption is defined as:",o:["The process of root formation in alveolar bone","The movement of the tooth from its developmental position in alveolar bone to its functional position in the oral cavity","The shedding of primary teeth to allow permanent teeth to emerge","The resorption of bone overlying the developing tooth crown"],a:1,exp:"Tooth eruption = movement from DEVELOPMENTAL POSITION to FUNCTIONAL POSITION in the oral cavity. This includes all three phases (pre-eruptive, eruptive, post-eruptive)."},
+{s:4,type:'mcq',q:"The PRE-ERUPTIVE phase begins and ends at:",o:["Begins at root formation; ends at occlusal plane","Begins at early bell stage; ends at beginning of root formation","Begins at crown completion; ends at root completion","Begins at tooth bud stage; ends at cap stage"],a:1,exp:"Pre-eruptive phase: begins at EARLY BELL STAGE (when crown form is established) and ends at the BEGINNING OF ROOT FORMATION."},
+{s:4,type:'mcq',q:"The ERUPTIVE phase begins and ends at:",o:["Begins at early bell stage; ends when root is complete","Begins at root formation; ends when the tooth reaches the occlusal plane","Begins at crown completion; ends at early bell stage","Begins when tooth pierces the gingiva; ends at occlusal contact"],a:1,exp:"Eruptive phase: begins at ROOT FORMATION and ends when the tooth REACHES THE OCCLUSAL PLANE for the first time."},
+{s:4,type:'mcq',q:"The POST-ERUPTIVE phase:",o:["Only lasts a few months after eruption","Begins when the tooth reaches the occlusal plane and continues throughout the whole life of the tooth","Involves active root elongation","Ends when the tooth achieves centric occlusion"],a:1,exp:"Post-eruptive phase: begins when tooth reaches OCCLUSAL PLANE and continues throughout the WHOLE LIFE of the tooth (compensating for tooth wear, jaw growth, etc.)."},
+{s:4,type:'mcq',q:"Why is the Cushioned Hammock Theory REJECTED?",o:["Because the ligament was too weak to move a tooth","Because rootless teeth cannot erupt","Because the hammock ligament was found to be an artifact in slide preparation","Because vascular pressure was found to be more important"],a:2,exp:"The Cushioned Hammock Theory was rejected because the 'hammock ligament' was PROVEN TO BE AN ARTIFACT in tissue preparation (fixation and staining process) — it doesn't actually exist."},
+{s:4,type:'mcq',q:"Which fact DISPROVES the Root Formation Theory?",o:["Root formation always coincides with eruptive movement","Rootless teeth CAN erupt","Root formation provides the main eruptive force","Alveolar bone always acts as a fixed base"],a:1,exp:"ROOTLESS TEETH CAN ERUPT — this directly disproves the root formation theory. If root formation were essential for eruption, rootless teeth could not erupt at all."},
+{s:4,type:'mcq',q:"The Vascular/Hydrostatic Pressure Theory proposes eruption is driven by:",o:["Traction power of PDL fibroblasts","Bone remodelling directed by dental follicle","Local increase in tissue fluid pressure in the periapical region","Contraction of the gubernacular cord"],a:2,exp:"The vascular/hydrostatic pressure theory proposes that LOCAL INCREASE IN TISSUE FLUID PRESSURE in the periapical region pushes the tooth upward — like hydraulic pressure."},
+{s:4,type:'mcq',q:"Which experiment in dogs supports the Bone Remodelling Theory?",o:["Injecting vasodilators increased eruption rate","When premolar was removed WITHOUT disturbing the dental follicle, an eruptive pathway still formed in bone","Fibroblasts moved incisally along the erupting tooth","CSF-1 injection caused osteoclast differentiation"],a:1,exp:"When the tooth was removed but the DENTAL FOLLICLE was left intact, an eruptive pathway still formed in bone — proving the follicle alone directs bone remodelling for eruption, independent of the tooth itself."},
+{s:4,type:'mcq',q:"The dental follicle is the source of which two cell types?",o:["Fibroblasts and mast cells","Osteoblasts (bone deposition) and osteoclasts (bone resorption)","Odontoblasts and ameloblasts","Macrophages and neutrophils"],a:1,exp:"The dental follicle provides signals and cells for BOTH osteoblasts (for apical bone deposition) AND osteoclasts (for coronal bone resorption) — coordinating the eruptive pathway."},
+{s:4,type:'mcq',q:"In the Dental Follicle Theory, what must happen alongside bone resorption?",o:["PDL fibroblasts must also generate traction force","Coronal bone resorption must be synchronized with apical bone formation","Vascular pressure must increase simultaneously","The gubernacular cord must contract"],a:1,exp:"For net eruptive movement, coronal bone RESORPTION must be SYNCHRONIZED with apical bone FORMATION — one without the other would not create directed eruptive movement."},
+{s:4,type:'mcq',q:"What role does CSF-1 play in tooth eruption?",o:["It stimulates fibroblast traction in the PDL","It stimulates differentiation of osteoclasts, allowing bone removal and eruption to start","It increases vascular pressure in the periapical region","It causes contraction of the gubernacular cord"],a:1,exp:"CSF-1 (Colony Stimulating Factor-1) is produced by the dental follicle and stimulates DIFFERENTIATION OF OSTEOCLAST PRECURSORS — allowing bone removal above the tooth crown so eruption can begin."},
+{s:4,type:'mcq',q:"Which aspect of the dental follicle regulates osteoclastogenesis and which regulates osteogenesis?",o:["Apical = resorption; Coronal = formation","Coronal = resorption; Apical = formation","Both aspects equally contribute to both","Lateral = resorption; Medial = formation"],a:1,exp:"CORONAL follicle = osteoclastogenesis (bone resorption, clearing the path above). APICAL follicle = osteogenesis (bone formation below, pushing the tooth up)."},
+{s:4,type:'mcq',q:"What is the function of the Gubernacular Cord?",o:["It generates eruptive force by contraction","It links the tooth follicle to the overlying lamina propria of gingiva and may guide the course of tooth eruption","It provides vascular supply to the erupting tooth","It secretes CSF-1 to stimulate osteoclast differentiation"],a:1,exp:"The gubernacular cord LINKS the tooth follicle to the overlying lamina propria of the gingiva. It runs through the gubernacular canal and may GUIDE the eruption pathway."},
+{s:4,type:'mcq',q:"Which finding SUPPORTS the PDL Traction Theory?",o:["Rootless teeth can erupt without PDL","In rodent incisors, after removing pulp and cervical loop, the PDL was the ONLY tissue responsible for eruption","CSF-1 stimulates PDL fibroblast proliferation","Amino acid derivatives disrupting fibril formation stopped eruption"],a:1,exp:"In rodent incisor experiments, when pulp and cervical loop were removed but PDL remained, eruption continued — proving PDL alone can generate eruptive force."},
+{s:4,type:'mcq',q:"Which finding ARGUES AGAINST the PDL Traction Theory?",o:["PDL fibroblasts can generate measurable contractile force","Fibroblasts move incisally along the erupting tooth","Rootless teeth can erupt, indicating PDL is NOT essential","Amino acid derivatives affecting PDL decreased eruption speed"],a:2,exp:"ROOTLESS TEETH CAN ERUPT — rootless teeth have no PDL around roots, yet they erupt. This argues that PDL traction is not the essential sole mechanism."},
+{s:4,type:'mcq',q:"According to the Stress Sensor theory, a tooth that will erupt depends on three things. Which is NOT one of them?",o:["Space in the eruption path","Lift or pressure from below","Adequate root length","Adaptability in the periodontal membrane"],a:2,exp:"The stress sensor theory says eruption depends on: (1) Space in eruption path, (2) Lift/pressure from below, (3) Adaptability of PDL. ROOT LENGTH is NOT required — rootless teeth erupt."},
+{s:4,type:'mcq',q:"The three structures involved in the eruption process are:",o:["Dental follicle + PDL + alveolar bone","Membrane covering apical root + periodontal membrane + crown follicle","Reduced enamel epithelium + stellate reticulum + dental papilla","Gubernacular cord + dental sac + PDL"],a:1,exp:"The three structures: (1) Membrane covering the APICAL ROOT end, (2) PERIODONTAL MEMBRANE, (3) CROWN FOLLICLE (dental follicle surrounding the crown)."},
+{s:4,type:'mcq',q:"The Equilibrium Theory explains which phase of eruption?",o:["Pre-eruptive phase","Eruptive phase","Post-eruptive phase — balanced in response to vertical growth of mandible","All three phases equally"],a:2,exp:"The EQUILIBRIUM THEORY explains the POST-ERUPTIVE phase — how teeth maintain their position through a balance of forces (muscles, tongue, lips) as the jaws continue to grow vertically."},
+{s:4,type:'mcq',q:"What are the limiting factors of post-eruptive occlusal movement?",o:["Root length and alveolar bone density","Balancing forces of masticatory muscles + soft tissue pressures from lips, cheeks, and tongue","PDL traction force and vascular pressure","CSF-1 levels and osteoclast activity"],a:1,exp:"Post-eruptive movement is LIMITED by the balancing forces of masticatory muscles AND soft tissue pressures from lips, cheeks, and tongue — the equilibrium of these forces determines tooth position."},
+{s:4,type:'mcq',q:"Which combination correctly summarizes ACCEPTED/REJECTED status of eruption theories?",o:["Cushioned Hammock ✅ / Root Formation ✅ / Bone Remodelling ❌ / Dental Follicle ❌","Cushioned Hammock ❌ / Root Formation ❌ / Bone Remodelling ✅ / Dental Follicle ✅","All theories are equally accepted","Cushioned Hammock ✅ / PDL Traction ✅ / Vascular Pressure ❌ / Dental Follicle ❌"],a:1,exp:"REJECTED: Cushioned Hammock (artifact) + Root Formation (rootless teeth erupt). ACCEPTED: Bone Remodelling + Dental Follicle. PARTIALLY ACCEPTED: Vascular/Hydrostatic + PDL Traction."},
+
+// ===== CH9 SHEDDING (s:5) =====
+{s:5,type:'mcq',q:"Shedding (exfoliation) of primary teeth results from:",o:["Apoptosis of pulp cells and loss of enamel","Progressive resorption of their roots and loss of their supporting PDL","Bone resorption caused by erupting permanent teeth only","Inflammatory destruction of the periodontal ligament"],a:1,exp:"Shedding results from PROGRESSIVE ROOT RESORPTION and LOSS OF SUPPORTING PDL — the tooth loses its attachment apparatus and eventually falls out."},
+{s:5,type:'mcq',q:"The cell responsible for shedding. What is its origin?",o:["Fibroblasts of the periodontal ligament","Osteoblasts from alveolar bone","Circulating blood monocytes that migrate to resorption sites and fuse to form giant odontoclasts","Dental follicle cells"],a:2,exp:"Odontoclasts originate from CIRCULATING BLOOD MONOCYTES that migrate to the resorption site and fuse together to form multinucleated giant cells (odontoclasts)."},
+{s:5,type:'mcq',q:"Under the LIGHT MICROSCOPE, odontoclasts are correctly described as:",o:["Mononucleated cells with smooth borders occupying bone trabeculae","Multinucleated cells with a clear attachment zone and ruffled border, occupying Howship's lacunae, with vacuolated cytoplasm","Spindle-shaped cells with dark staining nucleus and lysosomal vesicles","Small round cells with no visible organelles"],a:1,exp:"Under LM: Odontoclasts = MULTINUCLEATED, ruffled border, occupy HOWSHIP'S LACUNAE (resorption bays), VACUOLATED cytoplasm. This distinguishes them from surrounding cells."},
+{s:5,type:'mcq',q:"Under the ELECTRON MICROSCOPE, odontoclasts show:",o:["Smooth cell membrane with few mitochondria and no vacuoles","Extensive folding of cell membrane with mineral crystallites within the foldings, multiple mitochondria, and many vacuoles","Dense nucleus with abundant rough endoplasmic reticulum only","Microvilli on the apical surface with a single large vacuole"],a:1,exp:"Under EM: Odontoclasts show EXTENSIVE MEMBRANE FOLDING (ruffled border) with MINERAL CRYSTALLITES within folds, MULTIPLE MITOCHONDRIA (high energy need), and MANY VACUOLES for transporting digested material."},
+{s:5,type:'mcq',q:"The four zones of the odontoclast in correct order are:",o:["Clear zone → Ruffled border → Vesicular region → Basal region","Apical membrane (ruffled border + sealing membrane) → Clear zone → Vesicular region → Basal region (nuclei + organelles)","Basal region → Vesicular region → Clear zone → Ruffled border","Sealing zone → Vesicular region → Nuclear zone → Apical membrane"],a:1,exp:"Odontoclast zones from apical to basal: (1) APICAL MEMBRANE = ruffled border + sealing zone, (2) CLEAR ZONE (podosomes/actin ring), (3) VESICULAR REGION, (4) BASAL REGION (nuclei + organelles)."},
+{s:5,type:'mcq',q:"What creates the acidic microenvironment that allows resorption?",o:["Lysosomes releasing contents directly onto tooth surface","Membrane-bound proton pumps secreting hydrogen ions","Proteolytic enzymes secreted from ruffled border","Calcium-binding proteins destabilizing hydroxyapatite"],a:1,exp:"MEMBRANE-BOUND PROTON PUMPS (H⁺ ATPase) in the ruffled border secrete H⁺ ions into the sealed resorption compartment → creates pH ~4.5 → dissolves hydroxyapatite crystals."},
+{s:5,type:'mcq',q:"Before odontoclasts can resorb dentin and cementum, which cells must first prepare the surface?",o:["Fibroblasts remove collagen fibers first","Odontoblasts remove predentin; cementoblasts remove cementoid","Osteoclasts remove surrounding alveolar bone","Macrophages phagocytose the organic matrix first"],a:1,exp:"Before odontoclasts can attach and resorb, ODONTOBLASTS must remove PREDENTIN and CEMENTOBLASTS must remove CEMENTOID (unmineralized surface layers) — odontoclasts can only resorb mineralized tissue."},
+{s:5,type:'mcq',q:"What are PODOSOMES and what role do they play?",o:["Lysosomal enzymes secreted into the resorption bay","Specialized adhesion structures arising from the clear zone that form the sealing zone, isolating the area to be resorbed","Microtubule structures that transport minerals out","Proton pumps embedded in the ruffled border"],a:1,exp:"PODOSOMES are specialized actin-rich adhesion structures in the CLEAR ZONE that form the SEALING ZONE — creating a tight seal around the resorption site to concentrate the acid and enzymes."},
+{s:5,type:'mcq',q:"After hydroxyapatite is dissolved, what happens to the collagenous organic matrix?",o:["Immediately phagocytosed without prior modification","Exported intact to the lymphatic system","Acidity denatures it making fibrils looser, then proteolytic enzymes (acid phosphatase, cathepsin K, matrix metalloprotease) break it down","It precipitates and is washed away by tissue fluid"],a:2,exp:"After mineral dissolution: ACID DENATURES collagen fibrils (makes them loose), then PROTEOLYTIC ENZYMES (cathepsin K, acid phosphatase, matrix metalloprotease) BREAK DOWN the organic matrix."},
+{s:5,type:'mcq',q:"What is the role of CATHEPSIN K in shedding?",o:["A proton pump that acidifies the compartment","A proteolytic enzyme that breaks down collagen fibers and fibrils","Binds mineral crystallites and transports them through ruffled border","Stimulates odontoclast differentiation from monocytes"],a:1,exp:"CATHEPSIN K is a CYSTEINE PROTEASE (proteolytic enzyme) that specifically degrades TYPE I COLLAGEN — it is the main enzyme responsible for breaking down the organic matrix after demineralization."},
+{s:5,type:'mcq',q:"What role does the PULP play during shedding?",o:["Active role — pulp cells differentiate into odontoclasts","Passive role — coronal pulp appears normal; neural elements lost; remaining pulp cells deposit cementum-like tissue before shedding","Active role — pulp cells secrete enzymes initiating root resorption","No role at all"],a:1,exp:"The pulp plays a PASSIVE ROLE during shedding — coronal pulp appears histologically normal, neural elements may be lost, and remaining pulp cells deposit a CEMENTUM-LIKE TISSUE before the tooth is shed."},
+{s:5,type:'mcq',q:"What happens to the PDL during shedding?",o:["PDL gradually thins but remains intact until tooth falls out","PDL shows inflammation with neutrophil infiltration before fiber loss","Abrupt loss of PDL fibers; fibroblast death WITHOUT inflammation via cytotoxic alterations and apoptosis","PDL fibers are remodelled into bone matrix"],a:2,exp:"PDL loss during shedding = ABRUPT, WITHOUT INFLAMMATION. Fibroblasts die via APOPTOSIS and CYTOTOXIC ALTERATIONS — this is a programmed developmental event, not pathological."},
+{s:5,type:'mcq',q:"Apoptosis of fibroblasts during shedding suggests that:",o:["Shedding is caused by bacterial infection","Shedding is triggered by mechanical trauma from chewing","Shedding is a programmed developmental event regulated genetically","Shedding occurs randomly without genetic control"],a:2,exp:"APOPTOSIS = programmed cell death → shedding is a GENETICALLY PROGRAMMED developmental event, not caused by infection, trauma, or random processes."},
+{s:5,type:'mcq',q:"If the permanent successor tooth is CONGENITALLY MISSING, what happens to shedding?",o:["Shedding occurs at exactly the normal time","Shedding is accelerated","Shedding is DELAYED","Shedding does not occur at all"],a:2,exp:"When the permanent successor is congenitally ABSENT, shedding is DELAYED — but not absent completely. Shedding still eventually occurs, just later than normal, because eruption pressure from the successor is a contributing but not sole factor."},
+{s:5,type:'mcq',q:"How do masticatory forces contribute to shedding?",o:["They directly activate odontoclasts via nerve signals","Growth of face and jaws + enlargement of masticatory muscles increases forces on deciduous teeth, damaging supporting tissues and initiating shedding","They increase vascular pressure in the periapical region","They stimulate CSF-1 production in the dental follicle"],a:1,exp:"Jaw growth + masticatory muscle enlargement → INCREASED FORCES on deciduous teeth → damages PDL and supporting tissues → contributes to shedding. This explains why larger/heavier children shed earlier."},
+{s:5,type:'mcq',q:"The two factors that determine the RATE of shedding are:",o:["Vascular pressure + bone density","CSF-1 levels + PDL thickness","Pressure (local + masticatory) + Genetic factors","Root length + dental follicle size"],a:2,exp:"Rate of shedding is determined by: (1) PRESSURE — local pressure from erupting successor + masticatory forces, and (2) GENETIC FACTORS — programmed developmental timing."},
+{s:5,type:'mcq',q:"Howship's lacunae are associated with which cell?",o:["Fibroblasts of the PDL","Cementoblasts on the root surface","Odontoclasts — they occupy these resorption bays","Osteoblasts depositing new bone"],a:2,exp:"HOWSHIP'S LACUNAE are resorption bays (depressions) on the surface of mineralized tissue where ODONTOCLASTS/OSTEOCLASTS sit and actively resorb. They are the hallmark of osteoclastic/odontoclastic activity."},
+{s:5,type:'mcq',q:"Which statement BEST distinguishes odontoclasts from osteoclasts?",o:["Odontoclasts are mononucleated; osteoclasts are multinucleated","Odontoclasts resorb tooth structure; osteoclasts resorb bone — but structurally and in origin they are IDENTICAL","Odontoclasts originate from lymphocytes; osteoclasts from monocytes","Odontoclasts have no ruffled border; osteoclasts do"],a:1,exp:"Odontoclasts and osteoclasts are STRUCTURALLY IDENTICAL and have the SAME ORIGIN (circulating blood monocytes). The only difference is their TARGET — odontoclasts resorb TOOTH STRUCTURE; osteoclasts resorb BONE."},
+
+// ===== CH10 QUIZ (s:6) =====
+{s:6,type:'mcq',q:"The two main tissue components of the oral mucosa are:",o:["Submucosa and periosteum","Epithelium and lamina propria","Stratum corneum and stratum basale only","Connective tissue and muscle"],a:1,exp:"Oral mucosa = EPITHELIUM (stratified squamous) + LAMINA PROPRIA (connective tissue). The submucosa may or may not be present depending on the region."},
+{s:6,type:'mcq',q:"The layers of oral epithelium from basement membrane upward are:",o:["Cornified → Granular → Spinous → Basal","Basal → Spinous → Granular → Cornified","Spinous → Basal → Granular → Cornified","Granular → Basal → Spinous → Cornified"],a:1,exp:"From deepest to most superficial: BASAL → SPINOUS → GRANULAR → CORNIFIED. Memory tip: 'Before Some Great Change'."},
+{s:6,type:'mcq',q:"Which is classified as MASTICATORY mucosa?",o:["Alveolar mucosa and floor of mouth","Mucosa of lip and cheek","Gingiva and hard palate","Soft palate and vestibular mucosa"],a:2,exp:"MASTICATORY mucosa = GINGIVA + HARD PALATE — these areas withstand the forces of mastication and are tightly attached and keratinized."},
+{s:6,type:'mcq',q:"Which is an example of LOOSELY ATTACHED lining mucosa?",o:["Mucosa of under-surface of tongue","Mucosa of lip and cheek","Alveolar mucosa, floor of mouth, vestibular mucosa","Hard palate and gingiva"],a:2,exp:"LOOSELY ATTACHED lining mucosa = alveolar mucosa, floor of mouth, vestibular mucosa — these allow movement and are not tightly bound to underlying bone."},
+{s:6,type:'mcq',q:"Epithelial stability against friction is maintained by:",o:["Tight junctions and gap junctions","Desmosomal junctions and tonofilaments arranged in bundles","Hemidesmosomes and basal lamina","Mucins and keratin fibers"],a:1,exp:"DESMOSOMES + TONOFILAMENTS (keratin intermediate filaments) work together — tonofilaments attach to desmosomes and distribute mechanical stress across the epithelium."},
+{s:6,type:'mcq',q:"Corneocytes form the main barrier. They are correctly described as:",o:["Actively dividing basal cells with large nuclei","Keratinocytes that have differentiated — devoid of nuclei, densely packed with keratin fibers tightly bound together","Langerhans cells that have migrated to the surface","Immune cells that phagocytose bacteria at the epithelial surface"],a:1,exp:"CORNEOCYTES = terminally differentiated keratinocytes with NO NUCLEUS, densely packed with KERATIN FILAMENTS tightly cross-linked together. They form the final protective barrier."},
+{s:6,type:'mcq',q:"Where do the progenitor cells that replace surface cells originate?",o:["From Langerhans cells migrating from bone marrow","From fibroblasts in the lamina propria","From basal cells in thin epithelium and basal + parabasal layers in thick epithelium","From macrophages in areas of chronic inflammation"],a:2,exp:"In THIN epithelium: progenitor cells = basal layer only. In THICK epithelium: progenitor cells = basal + PARABASAL layers. These divide and send daughter cells upward to replace shed surface cells."},
+{s:6,type:'mcq',q:"Which statement about Langerhans Cells is CORRECT?",o:["They originate from fibroblasts and are found in the basal layer","They originate from bone marrow, found in upper epithelial layers, lack desmosomes and tonofilaments, and contain Birbeck granules","They originate from plasma cells and are found in the lamina propria","They are identical to macrophages but found in epithelium"],a:1,exp:"Langerhans cells: BONE MARROW origin, located in UPPER epithelial layers (suprabasal), LACK desmosomes and tonofilaments (hence 'clear cells'), contain BIRBECK GRANULES (tennis racket shaped)."},
+{s:6,type:'mcq',q:"Where are the HIGHEST numbers of Langerhans cells found?",o:["Hard palate and gingiva","Non-keratinized mucosa of sublingual region, soft palate, lip, and vestibule","Dorsum of tongue only","Attached gingiva and alveolar mucosa"],a:1,exp:"HIGHEST numbers = sublingual region, soft palate, lip, vestibule (NON-KERATINIZED mucosa). LOWEST numbers = hard palate and gingiva (keratinized). This makes immunological sense as non-keratinized areas are more vulnerable."},
+{s:6,type:'mcq',q:"What is the relationship between histocytes and macrophages?",o:["They are completely different cell types","Histocytes are precursors of macrophages; spindle/stellate shaped in lamina propria","Macrophages are precursors of histocytes","They are the same cell with different names only"],a:1,exp:"HISTOCYTES are PRECURSORS of macrophages — they are spindle-shaped or stellate cells in the lamina propria that can transform into macrophages when needed (especially in inflammation)."},
+{s:6,type:'mcq',q:"Macrophages produce cytokines and chemokines. Their role in wound repair:",o:["They directly synthesize collagen to fill the wound","They stimulate fibroblast proliferation and collagen production","They phagocytose fibroblasts to clear the wound","They produce keratin to cover the wound surface"],a:1,exp:"Macrophages in wound healing PRODUCE CYTOKINES (like TGF-β, PDGF) that STIMULATE FIBROBLAST PROLIFERATION and collagen production — they coordinate the repair process indirectly."},
+{s:6,type:'mcq',q:"Main contents of mast cell granules:",o:["IgA, lysozyme, and lactoferrin","Histamine, heparin, and cytokines (TNF-α)","Collagen, fibronectin, and proteoglycans","Cathepsin K, acid phosphatase, and metalloprotease"],a:1,exp:"Mast cell granules contain: HISTAMINE (vasodilation, itching), HEPARIN (anticoagulant), and CYTOKINES including TNF-α. Released during degranulation in allergic reactions."},
+{s:6,type:'mcq',q:"The water barrier function depends on:",o:["Dense packing of tonofilaments and desmosomes","Plasma membrane of corneocyte coated with lipids (cholesterol + free fatty acids)","Tight junctions between corneocytes","Presence of mucins secreted onto the corneocyte surface"],a:1,exp:"Water barrier = LIPID COATING on the corneocyte plasma membrane — consisting mainly of CHOLESTEROL and FREE FATTY ACIDS. This lipid envelope acts as an essential water barrier (hydrophobic barrier)."},
+{s:6,type:'mcq',q:"Membrane-coating granules in KERATINIZED epithelium are:",o:["Spherical vesicles, ~0.2 μm, with electron-dense amorphous core","Ovoid, membrane-bounded, 0.25 μm in length, containing parallel internal lamellae with electron-dense and electron-lucent bands","Large vacuoles containing keratin precursors","Round mitochondria-like structures in stratum basale"],a:1,exp:"In KERATINIZED epithelium: Odland bodies = OVOID, 0.25 μm, with PARALLEL INTERNAL LAMELLAE (alternating electron-dense and lucent bands). In NON-KERATINIZED: spherical, 0.2 μm, amorphous core."},
+{s:6,type:'mcq',q:"Sensory receptors correctly matched:",o:["Pain → Merkel cells; Touch → Free nerve endings; Taste → Meissner's corpuscles","Pain + Temperature → Free nerve endings; Touch → Merkel cells; Tactile → Meissner's corpuscles; Taste → Taste buds","All sensations → Free nerve endings only","Taste → Langerhans cells; Pain → Mast cells; Touch → Macrophages"],a:1,exp:"Correct matching: PAIN + TEMPERATURE → Free nerve endings. TOUCH → Merkel cells. TACTILE (discriminative) → Meissner's corpuscles. TASTE → Taste buds."},
+{s:6,type:'mcq',q:"The five basic taste sensations are:",o:["Salty, sweet, sour, bitter, spicy","Salty, sweet, sour, bitter, umami","Salty, sweet, sour, bitter, metallic","Salty, sweet, sour, umami, astringent"],a:1,exp:"The FIVE basic tastes: Salty, Sweet, Sour, Bitter, UMAMI (savory/protein taste). 'Spicy' is not a taste — it is a pain sensation mediated by free nerve endings (TRPV1 receptors)."},
+{s:6,type:'mcq',q:"Why is sensory function of oral cavity essential for mastication?",o:["It provides energy for muscle contraction during chewing","It influences actions during mastication, initiates the swallowing reflex, and coordinates tongue, lip, and soft palate movements","It regulates salivary flow only","It controls jaw opening and closing via direct motor signals"],a:1,exp:"Oral sensory function: (1) INFLUENCES mastication actions, (2) INITIATES swallowing reflex, (3) COORDINATES tongue, lip, soft palate movements. Without sensation, mastication would be uncoordinated and unsafe."},
+{s:6,type:'mcq',q:"Junctional Epithelium (JE) turnover rate vs oral epithelium:",o:["JE = 6–12 days; Oral epithelium = 4–6 days","JE = 4–6 days; Oral epithelium = 6–12 days","Both = 7 days","JE = 1–2 days; Oral epithelium = 30 days"],a:1,exp:"JE turnover = 4–6 days (FASTER). Oral epithelium = 6–12 days. The faster JE turnover helps prevent bacterial colonization at this critical vulnerable area (the gingival sulcus)."},
+{s:6,type:'mcq',q:"The JE is described as PERMEABLE. What does this mean?",o:["It allows water to pass freely","It serves as a pathway for diffusion of plaque bacterial toxins and antigens to underlying lamina propria","It allows immune cells to leave the body through the gingival sulcus","It permits saliva to enter the periodontal space"],a:1,exp:"JE PERMEABILITY = it allows BACTERIAL TOXINS AND ANTIGENS from dental plaque to DIFFUSE into the lamina propria → triggers immune response. This is why gingivitis starts at the gingival margin."},
+{s:6,type:'mcq',q:"Even in clinically HEALTHY gingiva, what is present in the JE's lamina propria?",o:["No immune cells at all","Many PMNs moving toward the gingival sulcus as part of the defense mechanism","Only fibroblasts and no inflammatory cells","Mast cells releasing histamine continuously"],a:1,exp:"Even in HEALTHY gingiva, PMNs (neutrophils) are ALWAYS PRESENT in the JE lamina propria, continuously migrating toward the gingival sulcus — this is a normal defensive mechanism against plaque bacteria."},
+
+// ===== CH10 EXAMS (s:7) =====
+{s:7,type:'mcq',q:"The main substance/s secreted by oral mucosa is/are:",o:["Sebum","Saliva","Sebum and saliva","Neither sebum nor saliva"],a:2,exp:"Oral mucosa secretes BOTH: SALIVA (via salivary gland duct openings) and SEBUM (from sebaceous glands in lip, labial, and buccal mucosa)."},
+{s:7,type:'mcq',q:"What is the primary protective role of taste sensation in the oral cavity?",o:["To select highly nutritious food only","To accelerate the rate of digestion","To enhance the sensation of texture","To evaluate the safety and quality of substances before ingestion"],a:3,exp:"The primary PROTECTIVE role of taste = EVALUATE SAFETY and QUALITY of substances before ingestion — recognizing noxious/toxic substances (especially bitter taste) before they are swallowed."},
+{s:7,type:'mcq',q:"The rapid turnover of the oral mucosa is crucial for which of the following?",o:["Permanent attachment of the epithelium to bone","Prevention of bacterial invasion","The development of taste buds","Increasing the number of rete ridges"],a:1,exp:"Rapid turnover → surface cells constantly shed and replaced → bacteria cannot colonize the shed cells → PREVENTS BACTERIAL INVASION. Self-renewal is the key protective mechanism."},
+{s:7,type:'mcq',q:"The highest number of Langerhans cells are found in:",o:["Hard palate","Gingiva","Dorsum of tongue","Sublingual region"],a:3,exp:"Highest Langerhans cells = SUBLINGUAL REGION (non-keratinized mucosa), soft palate, lip, and vestibule. Lower numbers in hard palate and gingiva (keratinized)."},
+{s:7,type:'mcq',q:"Macrophages appear mainly in areas of:",o:["Chronic inflammation","Acute inflammation","Allergic reactions","Fungal infection"],a:0,exp:"Macrophages are classically associated with CHRONIC INFLAMMATION — they are long-lived phagocytes that dominate in chronic inflammatory conditions (vs neutrophils which dominate in acute)."},
+{s:7,type:'tf',q:"Desquamation of oral epithelial cells means loss of basal cells.",a:false,exp:"DESQUAMATION = shedding of SURFACE (superficial/cornified) cells, NOT basal cells. Basal cells are the progenitors that DIVIDE and produce new cells — they are the deepest layer."},
+{s:7,type:'tf',q:"Corneocytes of oral epithelial cells primarily provide flexibility and permeability.",a:false,exp:"Corneocytes provide BARRIER FUNCTION (against water loss, chemicals, and microbes) — NOT flexibility and permeability. They are dead, keratin-filled cells designed for PROTECTION, not flexibility."},
+{s:7,type:'tf',q:"Histocytes are tissue resident macrophages.",a:false,exp:"HISTOCYTES are PRECURSORS OF MACROPHAGES — not macrophages themselves. They are spindle/stellate-shaped cells in the lamina propria that TRANSFORM INTO macrophages during inflammation."},
+{s:7,type:'tf',q:"Melanophages produce melanin pigment in oral mucosa.",a:false,exp:"MELANOPHAGES do NOT produce melanin — they PHAGOCYTOSE (engulf) melanin that has leaked/dropped into the connective tissue. MELANOCYTES produce melanin. The 'phage' suffix = phagocytosis."},
+{s:7,type:'tf',q:"Sebum may have immunologic function in oral cavity.",a:true,exp:"TRUE — recent studies suggest skin sebum may play a role in IMMUNITY. The book specifically states this, suggesting an immunological function for sebum in the oral region."},
+{s:7,type:'mcq',q:"Which characteristic organelle is involved in antigen uptake within Langerhans cells?",o:["Keratohyaline granules","Melanosomes","Birbeck granules (tennis-racket shaped)","Odland bodies"],a:2,exp:"BIRBECK GRANULES = the hallmark ultrastructural feature of Langerhans cells. They are rod/tennis-racket shaped and involved in ANTIGEN UPTAKE and processing."},
+{s:7,type:'mcq',q:"Basal progenitor cells indirectly contribute to epithelial barrier function by:",o:["Becoming fibroblasts","Producing new differentiated cells and so desquamation of superficial cells","Secreting immunoglobulins","Attracting immune cells"],a:1,exp:"Basal progenitor cells → DIVIDE → daughter cells DIFFERENTIATE → migrate upward → become cornified cells → DESQUAMATE. By constantly renewing the surface, they INDIRECTLY maintain the barrier."},
+{s:7,type:'mcq',q:"The barrier formed by corneocytes depends on:",o:["Keratin bundles + cornified envelope + extracellular lipids","Collagen fibers only","Odland bodies","Birbeck granules"],a:0,exp:"The corneocyte barrier depends on THREE components: (1) KERATIN BUNDLES inside cell, (2) CORNIFIED ENVELOPE (crosslinked proteins), (3) EXTRACELLULAR LIPIDS secreted by Odland bodies."},
+{s:7,type:'mcq',q:"A classic 'cleanup' function of macrophages during healing is:",o:["Increasing epithelial keratinization only","Producing tonofilament","Removing necrotic tissue and apoptotic cells","Creating mechanical barrier"],a:2,exp:"Classic macrophage 'cleanup' function = PHAGOCYTOSIS of necrotic tissue, apoptotic cells, and cellular debris — clearing the wound for healing to proceed."},
+{s:7,type:'mcq',q:"During wound healing, fibroblasts contribute directly to:",o:["Desquamation of corneocytes","Taste bud renewal","Antigen presentation","Granulation tissue formation and collagen deposition"],a:3,exp:"Fibroblasts are responsible for ELABORATION and TURNOVER of fiber and ground substance — directly contributing to GRANULATION TISSUE FORMATION and COLLAGEN DEPOSITION during wound healing."},
+{s:7,type:'mcq',q:"Which of the following is a major mediator released by mast cells during degranulation?",o:["Collagen","Histamine","Keratin","Salivary amylase"],a:1,exp:"Main mast cell granule contents: HISTAMINE, heparin, and TNF-α. HISTAMINE is the major mediator responsible for vasodilation, increased vascular permeability, and itching in allergic reactions."},
+{s:7,type:'mcq',q:"Corneocytes act as water barrier because it has:",o:["Lipid envelope","Desmosomes","Actin filaments","Odland bodies"],a:0,exp:"The LIPID ENVELOPE (plasma membrane coated with cholesterol and free fatty acids) of corneocytes acts as the essential WATER BARRIER — preventing water loss from the body through the epithelium."},
+{s:7,type:'mcq',q:"Desquamation of the oral epithelium is characterized as:",o:["The last step in turn over process","Passive process caused only by mechanical friction","Uncontrolled pathological shedding","Irreversible aging process"],a:0,exp:"Desquamation = the LAST STEP in the epithelial TURNOVER PROCESS. It is normal, physiological, and regulated — not pathological. Cells divide at base → migrate upward → shed at surface."},
+{s:7,type:'mcq',q:"The presence of melanophages most commonly indicates:",o:["Active melanin synthesis by macrophages","Melanin dropped into connective tissue","Production of histamine due to allergic reaction","Epithelial renewal"],a:1,exp:"Melanophages are present when MELANIN HAS DROPPED/LEAKED INTO CONNECTIVE TISSUE — the melanophage phagocytoses this free melanin. This is seen in heavily pigmented mucosa."},
+{s:7,type:'mcq',q:"Which structure is anchored to the desmosome in stratified squamous oral epithelium?",o:["Actin microfilaments","Microtubules","Tonofilaments","Collagen fibers"],a:2,exp:"TONOFILAMENTS (keratin intermediate filaments) are INSERTED INTO DESMOSOMES — they serve to DISTRIBUTE STRESSES across the epithelium, making it resistant to mechanical trauma."},
+{s:7,type:'mcq',q:"Desmosomes are specialized anchoring junctions that help tissues resist:",o:["Chemical damage","Bacterial invasion","Mechanical stress and friction","Thermal changes"],a:2,exp:"Desmosomes + tonofilaments = the structural basis for resisting MECHANICAL STRESS AND FRICTION — the primary physical challenges faced by oral epithelium during mastication."},
+{s:7,type:'mcq',q:"Which of the following best describes the primary function of Odland bodies in the oral epithelium?",o:["Synthesis of keratohyalin granules","Cell division in the stratum basale","Production of collagen","Formation of the permeability barrier"],a:3,exp:"ODLAND BODIES (membrane-coating granules) = their PRIMARY FUNCTION is to FORM THE PERMEABILITY BARRIER by secreting lipids into the intercellular spaces of the stratum corneum."},
+{s:7,type:'mcq',q:"Free nerve endings in oral epithelium respond to:",o:["Touch","Pressure","Pain and temperature","Taste"],a:2,exp:"FREE NERVE ENDINGS respond to PAIN and TEMPERATURE. Touch → Merkel cells. Tactile discrimination → Meissner's corpuscles. Taste → Taste buds."},
+{s:7,type:'mcq',q:"When a Langerhans cell captures an antigen, what is its next typical functional step?",o:["It remains in the epithelium to undergo apoptosis","It migrates to regional lymph nodes to activate T-cells","It transforms into a permanent resident melanocyte","It secretes large amounts of hydrochloric acid"],a:1,exp:"After antigen capture, Langerhans cells MIGRATE TO REGIONAL LYMPH NODES where they PRESENT ANTIGENS TO T-CELLS — initiating the adaptive immune response."},
+{s:7,type:'mcq',q:"A consequence of reduced progenitor cell activity in oral mucosa would be:",o:["Thicker epithelium","Faster epithelial turnover","Less renewal and so bacterial colonization","Increased lipid barrier"],a:2,exp:"Reduced progenitor activity → LESS CELL RENEWAL → surface cells not replaced → BACTERIAL COLONIZATION of old surface cells → increased infection risk."},
+{s:7,type:'mcq',q:"'Histiocyte' in oral histology most closely refers to:",o:["Resident tissue macrophage in connective tissue","Basal keratinocyte","Melanocyte","Taste receptor cell"],a:0,exp:"HISTIOCYTE = a resident connective tissue cell (spindle/stellate shaped) in the LAMINA PROPRIA that serves as the PRECURSOR OF MACROPHAGES."},
+{s:7,type:'mcq',q:"Best matched function pair is:",o:["Melanophage—melanin synthesis; Fibroblast—phagocytosis","Fibroblast—antibody secretion; Macrophage—keratin formation","Melanophage—keratinization; Macrophage—collagen synthesis","Macrophage—phagocytosis; Fibroblast—connective tissue production"],a:3,exp:"MACROPHAGE = phagocytosis + antigen processing/presentation. FIBROBLAST = elaboration and turnover of fibers and ground substance (connective tissue production)."},
+{s:7,type:'mcq',q:"Mast cell numbers in the oral mucosa are known to increase during which condition?",o:["Allergic reactions","Healthy resting state","Normal mastication","Fungal infection"],a:0,exp:"Mast cells are classically associated with ALLERGIC REACTIONS — their numbers increase and they degranulate (releasing histamine, heparin, TNF-α) during type I hypersensitivity (IgE-mediated)."},
+{s:7,type:'mcq',q:"The most important functional feature of corneocytes is that they:",o:["Are metabolically very active","Produce collagen IV","Generate lipid barrier","Contain a dense keratin network resisting friction"],a:2,exp:"The MOST IMPORTANT functional feature = GENERATING THE LIPID BARRIER (water barrier). The lipid envelope is what makes corneocytes unique as a barrier — the keratin provides mechanical strength but the lipid provides the water barrier."},
+{s:7,type:'mcq',q:"Melanophages are usually found in:",o:["Stratum basale of epithelium","Lamina propria (connective tissue)","Upper epithelial layers","Periodontal ligament only"],a:1,exp:"Melanophages are macrophages → found in the LAMINA PROPRIA (connective tissue) — specifically in areas of chronic inflammation or pigmented mucosa where melanin has leaked into the connective tissue."},
+{s:7,type:'tf',q:"Melanophages are capable of antigen presentation.",a:true,exp:"TRUE — Melanophages are a type of macrophage, and macrophages are ANTIGEN PRESENTING CELLS. They can process and present antigens to T-cells, making them key to immune responses in the lamina propria."},
+{s:7,type:'mcq',q:"Sebum secreted through oral mucosa has role in:",o:["Desquamation","Turnover","Taste","Immunity"],a:3,exp:"Sebum in oral mucosa → role in IMMUNITY. Recent studies suggest skin sebum plays a role in immunity — this applies to oral sebum from sebaceous glands in lip and buccal mucosa."},
+{s:7,type:'mcq',q:"What is the purpose of the high sensitivity of the human taste system to bitter substances?",o:["To encourage ingestion of nutrient-dense food","To identify the presence of proteins","To prevent ingesting toxins","To stimulate saliva production for digestion"],a:2,exp:"HIGH SENSITIVITY TO BITTER = evolved mechanism to PREVENT INGESTING TOXINS. Most natural toxins/poisons are bitter-tasting. This heightened sensitivity protects against accidental ingestion of harmful substances."},
+{s:7,type:'mcq',q:"A key feature enabling corneocytes to act as a barrier is:",o:["Cornified lipid envelope and dense keratin filament network","Presence of nuclei and organelles","High glycogen content","Abundant keratohyaline granules"],a:0,exp:"The barrier capacity of corneocytes = CORNIFIED LIPID ENVELOPE (water barrier) + DENSE KERATIN FILAMENT NETWORK (mechanical barrier). Both components together form the complete protective barrier."},
+{s:7,type:'mcq',q:"Basal progenitor cells contribute to epithelial homeostasis by:",o:["Producing lamellar bodies in stratum granulosum only","Forming the cornified envelope directly without differentiation","Synthesizing melanin","Replacing cells shed from surface through upward migration and differentiation"],a:3,exp:"Basal progenitor cells → MITOTIC DIVISION → TERMINAL DIFFERENTIATION as cells migrate upward → REPLACE shed surface cells. This maintains constant epithelial thickness and barrier function."},
+{s:7,type:'tf',q:"Highest number of Langerhans cells are found in hard palate.",a:false,exp:"FALSE — LOWEST numbers are in hard palate and gingiva (keratinized). HIGHEST numbers = sublingual region, soft palate, lip, vestibule (non-keratinized mucosa)."},
+{s:7,type:'tf',q:"Membrane bound granules are involved in formation of lipid barrier in oral epithelium.",a:true,exp:"TRUE — Odland bodies (membrane-coating granules) SECRETE LIPIDS into the intercellular spaces, forming the lipid/permeability barrier in the stratum corneum."},
+{s:7,type:'tf',q:"Free nerve endings in oral mucosa respond to touch.",a:false,exp:"FALSE — Free nerve endings respond to PAIN and TEMPERATURE, NOT touch. Touch is detected by MERKEL CELLS; discriminative tactile sensation by MEISSNER'S CORPUSCLES."},
+{s:7,type:'tf',q:"Birbeck granules are ultrastructural feature of Langerhans cells.",a:true,exp:"TRUE — Birbeck granules (rod-shaped, sometimes tennis-racket shaped) are the characteristic ultrastructural feature of LANGERHANS CELLS. They are involved in antigen uptake."},
+{s:7,type:'mcq',q:"Melanophages are described functionally as a cell that:",o:["Synthesizes melanin and transfers it to keratinocytes","Phagocytoses melanin that has leaked into connective tissue","Forms hemidesmosomes with the basal lamina","Produces keratohyalin granules"],a:1,exp:"MELANOPHAGE function = PHAGOCYTOSE MELANIN that has LEAKED INTO THE CONNECTIVE TISSUE. They do NOT synthesize melanin (that's melanocytes). The 'phage' suffix indicates phagocytosis."},
+
+];
+
+// ===== STATE =====
+const tryState={answered:new Set(),correct:0,wrong:0,filter:'all'};
+const ansFilter={filter:'all'};
+
+function allQs(){return QS.map((q,i)=>({...q,gid:i}));}
+function visibleQs(filter){
+  const all=allQs();
+  return filter==='all'?all:all.filter(q=>q.s==filter);
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',(i===0&&t==='try')||(i===1&&t==='answered')));
+  document.getElementById('try-panel').style.display=t==='try'?'':'none';
+  document.getElementById('answered-panel').style.display=t==='answered'?'':'none';
+}
+
+function filterTry(){tryState.filter=document.getElementById('sel-try').value;renderTry();}
+function filterAns(){ansFilter.filter=document.getElementById('sel-ans').value;renderAns();}
+
+// ===== RENDER TRY =====
+function renderTry(){
+  const qs=visibleQs(tryState.filter);
+  const c=document.getElementById('try-quiz');c.innerHTML='';
+  let lastS=-1;
+  qs.forEach((item,idx)=>{
+    if(tryState.filter==='all'&&item.s!==lastS){
+      lastS=item.s;
+      const d=document.createElement('div');d.className='sec-title';d.textContent=SECTIONS[item.s];c.appendChild(d);
+    }
+    const card=document.createElement('div');card.className='q-card';
+    let inner=`<div class="q-top"><div class="q-badge">${idx+1}</div><div class="q-text">${item.q}</div></div>`;
+    if(item.type==='mcq'){
+      inner+=`<div class="opts">${item.o.map((opt,oi)=>`
+        <button class="opt" id="to-${item.gid}-${oi}" onclick="pickMCQ(${item.gid},${oi})" ${tryState.answered.has(item.gid)?'disabled':''}>
+          <span class="opt-key">${KEYS[oi]}</span><span class="opt-txt">${opt}</span>
+        </button>`).join('')}</div>`;
+    } else {
+      inner+=`<div class="tf-btns">
+        <button class="tf-btn" id="tf-${item.gid}-true" onclick="pickTF(${item.gid},true)" ${tryState.answered.has(item.gid)?'disabled':''}>True</button>
+        <button class="tf-btn" id="tf-${item.gid}-false" onclick="pickTF(${item.gid},false)" ${tryState.answered.has(item.gid)?'disabled':''}>False</button>
+      </div>`;
+    }
+    inner+=`<div class="fb" id="fb-${item.gid}"></div>`;
+    card.innerHTML=inner;
+    c.appendChild(card);
+    if(tryState.answered.has(item.gid)) restoreTry(item);
+  });
+  updateBar();
+}
+
+function restoreTry(item){
+  const chosen=tryState['c'+item.gid];
+  if(chosen==null)return;
+  if(item.type==='mcq') applyMCQ(item.gid,chosen,item.a,item.exp);
+  else applyTF(item.gid,chosen,item.a,item.exp);
+}
+
+function pickMCQ(gid,chosen){
+  if(tryState.answered.has(gid))return;
+  tryState.answered.add(gid);
+  const item=QS[gid];
+  tryState['c'+gid]=chosen;
+  applyMCQ(gid,chosen,item.a,item.exp);
+  if(chosen===item.a)tryState.correct++;else tryState.wrong++;
+  updateBar();
+}
+
+function pickTF(gid,chosen){
+  if(tryState.answered.has(gid))return;
+  tryState.answered.add(gid);
+  const item=QS[gid];
+  tryState['c'+gid]=chosen;
+  applyTF(gid,chosen,item.a,item.exp);
+  if(chosen===item.a)tryState.correct++;else tryState.wrong++;
+  updateBar();
+}
+
+function applyMCQ(gid,chosen,correct,exp){
+  for(let i=0;i<4;i++){
+    const btn=document.getElementById(`to-${gid}-${i}`);
+    if(!btn)continue;
+    btn.disabled=true;
+    if(i===chosen&&chosen===correct)btn.classList.add('s-correct');
+    else if(i===chosen&&chosen!==correct)btn.classList.add('s-wrong');
+    else if(i===correct&&chosen!==correct)btn.classList.add('s-reveal');
+  }
+  showFB(gid, chosen===correct, exp);
+}
+
+function applyTF(gid,chosen,correct,exp){
+  const tBtn=document.getElementById(`tf-${gid}-true`);
+  const fBtn=document.getElementById(`tf-${gid}-false`);
+  if(tBtn)tBtn.disabled=true;
+  if(fBtn)fBtn.disabled=true;
+  const isCorrect=chosen===correct;
+  const chosenBtn=chosen?tBtn:fBtn;
+  const correctBtn=correct?tBtn:fBtn;
+  if(chosenBtn){
+    if(isCorrect)chosenBtn.classList.add('tf-correct');
+    else chosenBtn.classList.add('tf-wrong');
+  }
+  if(!isCorrect&&correctBtn)correctBtn.classList.add('tf-reveal');
+  showFB(gid, isCorrect, exp);
+}
+
+function showFB(gid, isCorrect, exp){
+  const fb=document.getElementById(`fb-${gid}`);
+  if(!fb)return;
+  let html = isCorrect ? '✓ Correct!' : '✗ Wrong';
+  if(exp) html += `<div class="explanation"><strong>Why:</strong> ${exp}</div>`;
+  fb.innerHTML=html;
+  fb.className='fb show '+(isCorrect?'ok':'bad');
+}
+
+function updateBar(){
+  const qs=visibleQs(tryState.filter);
+  const total=qs.length;
+  const answered=qs.filter(q=>tryState.answered.has(q.gid)).length;
+  const correct=qs.filter(q=>tryState.answered.has(q.gid)&&tryState['c'+q.gid]===q.a).length;
+  document.getElementById('sc').textContent=correct;
+  document.getElementById('sw').textContent=answered-correct;
+  document.getElementById('stot').textContent=`${answered}/${total}`;
+  document.getElementById('prog').style.width=`${total?Math.round(answered/total*100):0}%`;
+}
+
+function resetTry(){
+  QS.forEach((_,i)=>{tryState.answered.delete(i);delete tryState['c'+i];});
+  tryState.correct=0;tryState.wrong=0;renderTry();
+}
+
+// ===== RENDER ANSWERED =====
+function renderAns(){
+  const qs=visibleQs(ansFilter.filter);
+  const c=document.getElementById('ans-quiz');c.innerHTML='';
+  let lastS=-1;
+  qs.forEach((item,idx)=>{
+    if(ansFilter.filter==='all'&&item.s!==lastS){
+      lastS=item.s;
+      const d=document.createElement('div');d.className='sec-title';d.textContent=SECTIONS[item.s];c.appendChild(d);
+    }
+    const card=document.createElement('div');card.className='q-card';
+    let inner=`<div class="q-top"><div class="q-badge">${idx+1}</div><div class="q-text">${item.q}</div></div>`;
+    if(item.type==='mcq'){
+      inner+=`<div class="opts">${item.o.map((opt,oi)=>`
+        <div class="opt-ans ${oi===item.a?'correct':''}">
+          <span class="opt-key ${oi===item.a?'correct':''}">${KEYS[oi]}</span>
+          <span class="opt-txt">${opt}</span>
+        </div>`).join('')}</div>`;
+    } else {
+      inner+=`<div><span class="tf-ans-badge ${item.a?'true':'false'}">${item.a?'TRUE':'FALSE'}</span></div>`;
+    }
+    if(item.exp){
+      inner+=`<div class="explanation"><strong>Why:</strong> ${item.exp}</div>`;
+    }
+    card.innerHTML=inner;
+    c.appendChild(card);
+  });
+}
+
+renderTry();
+renderAns();
+</script>
+</body>
+</html>
